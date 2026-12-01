@@ -1,0 +1,25 @@
+---
+import { imagePath, isShot } from '../lib/images.ts';
+import { availableKeys } from '../lib/siteData.ts';
+
+interface Props {
+  jobId: string;
+  expansionId: string;
+  label: string;
+  description: string;
+}
+
+const { jobId, expansionId, label, description } = Astro.props;
+const shot = isShot(availableKeys, jobId, expansionId);
+---
+
+<figure>
+  {
+    shot ? (
+      <img src={imagePath('thumb', jobId, expansionId, 'front')} alt={`${description}（正面）`} loading="lazy" />
+    ) : (
+      <div>未撮影</div>
+    )
+  }
+  <figcaption>{label}</figcaption>
+</figure>

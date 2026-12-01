@@ -1,0 +1,57 @@
+---
+import { catalog, expansionProgress } from '../lib/siteData.ts';
+import { SITE_NAME } from '../site.ts';
+import type { MenuSelection } from './menuSelection.ts';
+
+interface Props {
+  selection: MenuSelection;
+}
+
+const { selection } = Astro.props;
+const currentIf = (kind: MenuSelection['kind'], id: string) =>
+  selection.kind === kind && selection.id === id ? 'page' : undefined;
+---
+
+<nav aria-label="メニュー">
+  <a href="/">{SITE_NAME}</a>
+  <section aria-labelledby="menu-jobs">
+    <h2 id="menu-jobs">ジョブ</h2>
+    {
+      catalog.roles.map((role) => (
+        <div>
+          <h3>{role.name}</h3>
+          <ul>
+            {role.jobs.map((job) => (
+              <li>
+                <a href={`/job/${job.id}/`} aria-current={currentIf('job', job.id)}>
+                  <span aria-hidden="true">{job.id.toUpperCase()}</span>
+                  {job.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+  <section aria-labelledby="menu-expansions">
+    <h2 id="menu-expansions">世代</h2>
+    <ul>
+      {
+        catalog.expansions.map((expansion) => {
+          const progress = expansionProgress(expansion.id);
+          return (
+            <li>
+              <a href={`/expansion/${expansion.id}/`} aria-current={currentIf('expansion', expansion.id)}>
+                {expansion.name}
+                <span>
+                  {progress.shot} / {progress.total}
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</nav>

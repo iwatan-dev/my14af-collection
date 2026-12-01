@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ExpansionView from '../../components/ExpansionView.astro';
+import type { Expansion } from '../../lib/catalog.ts';
+import { catalog } from '../../lib/siteData.ts';
+
+export const getStaticPaths = (() =>
+  catalog.expansions.map((expansion) => ({ params: { id: expansion.id }, props: { expansion } }))) satisfies GetStaticPaths;
+
+interface Props {
+  expansion: Expansion;
+}
+
+const { expansion } = Astro.props;
+---
+
+<BaseLayout title={`${expansion.name}のAF`} selection={{ kind: 'expansion', id: expansion.id }}>
+  <ExpansionView expansion={expansion} />
+</BaseLayout>

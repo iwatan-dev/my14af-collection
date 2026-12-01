@@ -1,8 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_NAME } from '../site.ts';
+import ExpansionView from '../components/ExpansionView.astro';
+import { latestExpansion } from '../lib/catalog.ts';
+import { catalog } from '../lib/siteData.ts';
+
+const expansion = latestExpansion(catalog);
 ---
 
-<BaseLayout>
-  <h1>{SITE_NAME}</h1>
+<BaseLayout title={`${expansion.name}のAF`} selection={{ kind: 'expansion', id: expansion.id }}>
+  <ExpansionView expansion={expansion} />
 </BaseLayout>

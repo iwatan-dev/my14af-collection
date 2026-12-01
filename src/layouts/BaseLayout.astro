@@ -1,12 +1,14 @@
 ---
+import SiteMenu from '../components/SiteMenu.astro';
+import type { MenuSelection } from '../components/menuSelection.ts';
 import { SITE_NAME } from '../site.ts';
 
 interface Props {
-  title?: string;
+  title: string;
+  selection: MenuSelection;
 }
 
-const { title } = Astro.props;
-const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+const { title, selection } = Astro.props;
 ---
 
 <!doctype html>
@@ -14,10 +16,13 @@ const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{pageTitle}</title>
+    <title>{`${title} | ${SITE_NAME}`}</title>
   </head>
   <body>
-    <slot />
+    <SiteMenu selection={selection} />
+    <main>
+      <slot />
+    </main>
     <footer>
       <p>© SQUARE ENIX</p>
     </footer>

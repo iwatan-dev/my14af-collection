@@ -1,0 +1,38 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SetCard from '../../components/SetCard.astro';
+import type { Job } from '../../lib/catalog.ts';
+import { catalog, expansionOf, jobProgress, roleNameOf } from '../../lib/siteData.ts';
+
+export const getStaticPaths = (() =>
+  catalog.roles.flatMap((role) => role.jobs).map((job) => ({ params: { id: job.id }, props: { job } }))) satisfies GetStaticPaths;
+
+interface Props {
+  job: Job;
+}
+
+const { job } = Astro.props;
+const progress = jobProgress(job);
+---
+
+<BaseLayout title={job.name} selection={{ kind: 'job', id: job.id }}>
+  <p>{roleNameOf(job)}</p>
+  <h1>{job.name}</h1>
+  <p>撮影済み {progress.shot} / {progress.total}</p>
+  <div>
+    {
+      job.expansionIds.map((expansionId) => {
+        const expansion = expansionOf(expansionId);
+        return (
+          <SetCard
+            jobId={job.id}
+            expansionId={expansionId}
+            label={expansion.name}
+            description={`${job.name}の${expansion.name}AF`}
+          />
+        );
+      })
+    }
+  </div>
+</BaseLayout>
