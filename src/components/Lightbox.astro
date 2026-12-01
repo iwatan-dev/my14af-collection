@@ -1,0 +1,133 @@
+---
+import type { Job } from '../lib/catalog.ts';
+import { VIEWS, viewLabel } from '../lib/images.ts';
+import { lightboxSetsOfJob } from '../lib/lightbox.ts';
+import { availableKeys, expansionOf } from '../lib/siteData.ts';
+
+interface Props {
+  jobs: Job[];
+}
+
+const { jobs } = Astro.props;
+const setsByJob = Object.fromEntries(
+  jobs
+    .map((job) => [job.id, lightboxSetsOfJob(job, (expansionId) => expansionOf(expansionId).name, availableKeys)] as const)
+    .filter(([, sets]) => sets.length > 0)
+);
+const dataJson = JSON.stringify(setsByJob).replaceAll('<', '\\u003c');
+---
+
+<dialog class="window lightbox" aria-labelledby="lightbox-title" data-lightbox>
+  <div class="lightbox__body">
+    <div class="lightbox__header">
+      <h2 class="lightbox__title" id="lightbox-title" data-lightbox-title></h2>
+      <button type="button" class="lightbox__close" aria-label="閉じる" data-lightbox-close>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+    <img class="lightbox__image" alt="" data-lightbox-image />
+    <div class="lightbox__controls">
+      <button type="button" class="lightbox__step" data-lightbox-step="-1">前の世代</button>
+      <div class="segmented" role="group" aria-label="表示する向き">
+        {
+          VIEWS.map((view) => (
+            <button type="button" data-lightbox-view={view} aria-pressed={view === 'front' ? 'true' : 'false'}>
+              {viewLabel(view)}
+            </button>
+          ))
+        }
+      </div>
+      <button type="button" class="lightbox__step" data-lightbox-step="1">次の世代</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="lightbox-data" set:html={dataJson} />
+
+<script>
+  import { viewLabel, type View } from '../lib/images.ts';
+  import { adjacentIndex, parseLightboxData, type LightboxSet } from '../lib/lightbox.ts';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const dataElement = document.getElementById('lightbox-data');
+  const title = dialog?.querySelector<HTMLElement>('[data-lightbox-title]');
+  const image = dialog?.querySelector<HTMLImageElement>('[data-lightbox-image]');
+  const closeButton = dialog?.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+  const stepButtons = dialog ? [...dialog.querySelectorAll<HTMLButtonElement>('[data-lightbox-step]')] : [];
+  const viewButtons = dialog ? [...dialog.querySelectorAll<HTMLButtonElement>('[data-lightbox-view]')] : [];
+
+  if (dialog && dataElement && title && image && closeButton) {
+    const setsByJob = parseLightboxData(dataElement.textContent ?? '{}');
+    let sets: LightboxSet[] = [];
+    let index = 0;
+    let view: View = 'front';
+
+    const stepOf = (button: HTMLButtonElement): 1 | -1 => (button.dataset.lightboxStep === '-1' ? -1 : 1);
+
+    const render = () => {
+      const set = sets[index];
+      if (set === undefined) {
+        return;
+      }
+      title.textContent = set.title;
+      image.src = view === 'front' ? set.front : set.back;
+      image.alt = `${set.title}（${viewLabel(view)}）`;
+      for (const button of stepButtons) {
+        button.disabled = adjacentIndex(sets.length, index, stepOf(button)) === null;
+      }
+      for (const button of viewButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.lightboxView === view));
+      }
+    };
+
+    const step = (direction: 1 | -1) => {
+      const next = adjacentIndex(sets.length, index, direction);
+      if (next !== null) {
+        index = next;
+        render();
+      }
+    };
+
+    document.addEventListener('click', (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-lightbox-job]') : null;
+      if (link === null) {
+        return;
+      }
+      const jobSets = setsByJob.get(link.dataset.lightboxJob ?? '') ?? [];
+      const start = jobSets.findIndex((set) => set.expansionId === link.dataset.lightboxExpansion);
+      if (start < 0) {
+        return;
+      }
+      event.preventDefault();
+      sets = jobSets;
+      index = start;
+      view = document.documentElement.dataset.view === 'back' ? 'back' : 'front';
+      render();
+      dialog.showModal();
+    });
+
+    for (const button of stepButtons) {
+      button.addEventListener('click', () => step(stepOf(button)));
+    }
+    for (const button of viewButtons) {
+      button.addEventListener('click', () => {
+        view = button.dataset.lightboxView === 'back' ? 'back' : 'front';
+        render();
+      });
+    }
+    closeButton.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        step(-1);
+      } else if (event.key === 'ArrowRight') {
+        step(1);
+      }
+    });
+  }
+</script>

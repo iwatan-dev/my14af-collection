@@ -1,8 +1,11 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import SetCard from '../../components/SetCard.astro';
 import type { Job } from '../../lib/catalog.ts';
+import { setTitle } from '../../lib/lightbox.ts';
 import { catalog, expansionOf, jobProgress, roleNameOf } from '../../lib/siteData.ts';
 
 export const getStaticPaths = (() =>
@@ -13,26 +16,19 @@ interface Props {
 }
 
 const { job } = Astro.props;
-const progress = jobProgress(job);
 ---
 
 <BaseLayout title={job.name} selection={{ kind: 'job', id: job.id }}>
-  <p>{roleNameOf(job)}</p>
-  <h1>{job.name}</h1>
-  <p>撮影済み {progress.shot} / {progress.total}</p>
-  <div>
+  <PageHeader kicker={roleNameOf(job)} title={job.name} progress={jobProgress(job)} />
+  <div class="set-grid">
     {
       job.expansionIds.map((expansionId) => {
         const expansion = expansionOf(expansionId);
         return (
-          <SetCard
-            jobId={job.id}
-            expansionId={expansionId}
-            label={expansion.name}
-            description={`${job.name}の${expansion.name}AF`}
-          />
+          <SetCard jobId={job.id} expansionId={expansionId} label={expansion.name} title={setTitle(job.name, expansion.name)} />
         );
       })
     }
   </div>
+  <Lightbox jobs={[job]} />
 </BaseLayout>

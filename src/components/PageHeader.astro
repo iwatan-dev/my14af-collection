@@ -1,0 +1,54 @@
+---
+import { VIEWS, viewLabel } from '../lib/images.ts';
+
+interface Props {
+  kicker: string;
+  title: string;
+  progress: { shot: number; total: number };
+}
+
+const { kicker, title, progress } = Astro.props;
+---
+
+<header class="page-header">
+  <div>
+    <p class="page-header__kicker">{kicker}</p>
+    <div class="page-header__title-row">
+      <h1 class="page-header__title">{title}</h1>
+      <p class="page-header__progress">撮影済み {progress.shot} / {progress.total}</p>
+    </div>
+  </div>
+  <div class="window view-toggle" role="group" aria-label="一覧に表示する向き">
+    {
+      VIEWS.map((view) => (
+        <button type="button" data-view-button={view} aria-pressed={view === 'front' ? 'true' : 'false'}>
+          {viewLabel(view)}
+        </button>
+      ))
+    }
+  </div>
+</header>
+
+<script>
+  import type { View } from '../lib/images.ts';
+  import { saveView } from '../scripts/viewPreference.ts';
+
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-view-button]')];
+
+  function showView(view: View) {
+    root.dataset.view = view;
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.viewButton === view));
+    }
+  }
+
+  showView(root.dataset.view === 'back' ? 'back' : 'front');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const view = button.dataset.viewButton === 'back' ? 'back' : 'front';
+      showView(view);
+      saveView(view);
+    });
+  }
+</script>

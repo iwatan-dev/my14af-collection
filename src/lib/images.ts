@@ -38,3 +38,7 @@ export interface SetRef {
 export function shotCount(availableKeys: ReadonlySet<string>, sets: readonly SetRef[]): number {
   return sets.filter((set) => isShot(availableKeys, set.jobId, set.expansionId)).length;
 }
+
+export function viewLabel(view: View): string {
+  return view === 'front' ? '正面' : '背面';
+}

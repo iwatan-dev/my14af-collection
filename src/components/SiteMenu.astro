@@ -10,21 +10,36 @@ interface Props {
 const { selection } = Astro.props;
 const currentIf = (kind: MenuSelection['kind'], id: string) =>
   selection.kind === kind && selection.id === id ? 'page' : undefined;
+const tabs: Array<{ kind: MenuSelection['kind']; label: string }> = [
+  { kind: 'job', label: 'ジョブ' },
+  { kind: 'expansion', label: '世代' }
+];
 ---
 
-<nav aria-label="メニュー">
-  <a href="/">{SITE_NAME}</a>
-  <section aria-labelledby="menu-jobs">
-    <h2 id="menu-jobs">ジョブ</h2>
+<nav class="window site-menu" aria-label="メニュー" data-active-tab={selection.kind} data-site-menu>
+  <a class="site-menu__brand" href="/">{SITE_NAME}</a>
+  <div class="segmented site-menu__tabs" role="group" aria-label="メニューの切り替え">
+    {
+      tabs.map((tab) => (
+        <button type="button" data-menu-tab={tab.kind} aria-pressed={selection.kind === tab.kind ? 'true' : 'false'}>
+          {tab.label}
+        </button>
+      ))
+    }
+  </div>
+  <section class="menu-panel" data-menu-panel="job" aria-labelledby="menu-jobs">
+    <h2 class="menu-panel__heading" id="menu-jobs">ジョブ</h2>
     {
       catalog.roles.map((role) => (
-        <div>
-          <h3>{role.name}</h3>
-          <ul>
+        <div class="menu-role">
+          <h3 class="menu-role__name">{role.name}</h3>
+          <ul class="menu-list">
             {role.jobs.map((job) => (
               <li>
-                <a href={`/job/${job.id}/`} aria-current={currentIf('job', job.id)}>
-                  <span aria-hidden="true">{job.id.toUpperCase()}</span>
+                <a class="menu-link" href={`/job/${job.id}/`} aria-current={currentIf('job', job.id)}>
+                  <span class="job-icon" aria-hidden="true">
+                    {job.id.toUpperCase()}
+                  </span>
                   {job.name}
                 </a>
               </li>
@@ -34,17 +49,22 @@ const currentIf = (kind: MenuSelection['kind'], id: string) =>
       ))
     }
   </section>
-  <section aria-labelledby="menu-expansions">
-    <h2 id="menu-expansions">世代</h2>
-    <ul>
+  <section class="menu-panel" data-menu-panel="expansion" aria-labelledby="menu-expansions">
+    <h2 class="menu-panel__heading" id="menu-expansions">世代</h2>
+    <ul class="menu-list">
       {
         catalog.expansions.map((expansion) => {
           const progress = expansionProgress(expansion.id);
           return (
             <li>
-              <a href={`/expansion/${expansion.id}/`} aria-current={currentIf('expansion', expansion.id)}>
+              <a
+                class="menu-link menu-link--expansion"
+                href={`/expansion/${expansion.id}/`}
+                aria-current={currentIf('expansion', expansion.id)}
+              >
                 {expansion.name}
-                <span>
+                <span class="menu-link__count">
+                  <span class="visually-hidden">撮影済み</span>
                   {progress.shot} / {progress.total}
                 </span>
               </a>
@@ -55,3 +75,24 @@ const currentIf = (kind: MenuSelection['kind'], id: string) =>
     </ul>
   </section>
 </nav>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('[data-site-menu]');
+  const tabButtons = menu ? [...menu.querySelectorAll<HTMLButtonElement>('[data-menu-tab]')] : [];
+  const currentLink = menu?.querySelector<HTMLElement>('[aria-current="page"]');
+  const currentPanel = currentLink?.closest<HTMLElement>('[data-menu-panel]');
+  if (currentLink && currentPanel && currentPanel.scrollWidth > currentPanel.clientWidth) {
+    currentPanel.scrollLeft = currentLink.offsetLeft - (currentPanel.clientWidth - currentLink.offsetWidth) / 2;
+  }
+  for (const button of tabButtons) {
+    button.addEventListener('click', () => {
+      if (menu === null) {
+        return;
+      }
+      menu.dataset.activeTab = button.dataset.menuTab;
+      for (const other of tabButtons) {
+        other.setAttribute('aria-pressed', String(other === button));
+      }
+    });
+  }
+</script>

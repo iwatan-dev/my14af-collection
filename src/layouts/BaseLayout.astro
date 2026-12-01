@@ -1,6 +1,11 @@
 ---
+import '@fontsource/ibm-plex-sans-jp/400.css';
+import '@fontsource/ibm-plex-sans-jp/500.css';
+import '@fontsource/ibm-plex-sans-jp/600.css';
+import '../styles/global.css';
 import SiteMenu from '../components/SiteMenu.astro';
 import type { MenuSelection } from '../components/menuSelection.ts';
+import { VIEW_STORAGE_KEY } from '../scripts/viewPreference.ts';
 import { SITE_NAME } from '../site.ts';
 
 interface Props {
@@ -17,14 +22,25 @@ const { title, selection } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{`${title} | ${SITE_NAME}`}</title>
+    <script is:inline define:vars={{ storageKey: VIEW_STORAGE_KEY }}>
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem(storageKey) === 'back') {
+          document.documentElement.dataset.view = 'back';
+        }
+      } catch {}
+    </script>
   </head>
   <body>
-    <SiteMenu selection={selection} />
-    <main>
-      <slot />
-    </main>
-    <footer>
-      <p>© SQUARE ENIX</p>
-    </footer>
+    <a class="skip-link" href="#main">本文へ移動</a>
+    <div class="layout">
+      <SiteMenu selection={selection} />
+      <main class="layout__main" id="main">
+        <slot />
+        <footer class="site-footer">
+          <p>© SQUARE ENIX</p>
+        </footer>
+      </main>
+    </div>
   </body>
 </html>

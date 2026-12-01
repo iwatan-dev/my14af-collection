@@ -1,25 +1,39 @@
 ---
-import { imagePath, isShot } from '../lib/images.ts';
+import { imagePath, isShot, VIEWS, viewLabel } from '../lib/images.ts';
 import { availableKeys } from '../lib/siteData.ts';
 
 interface Props {
   jobId: string;
   expansionId: string;
   label: string;
-  description: string;
+  title: string;
 }
 
-const { jobId, expansionId, label, description } = Astro.props;
+const { jobId, expansionId, label, title } = Astro.props;
 const shot = isShot(availableKeys, jobId, expansionId);
 ---
 
-<figure>
+<figure class="set-card">
   {
     shot ? (
-      <img src={imagePath('thumb', jobId, expansionId, 'front')} alt={`${description}（正面）`} loading="lazy" />
+      <a
+        class="set-card__link"
+        href={imagePath('large', jobId, expansionId, 'front')}
+        data-lightbox-job={jobId}
+        data-lightbox-expansion={expansionId}
+      >
+        {VIEWS.map((view) => (
+          <img
+            class={`set-card__image set-card__image--${view}`}
+            src={imagePath('thumb', jobId, expansionId, view)}
+            alt={`${title}（${viewLabel(view)}）`}
+            loading="lazy"
+          />
+        ))}
+      </a>
     ) : (
-      <div>未撮影</div>
+      <div class="set-card__unshot">未撮影</div>
     )
   }
-  <figcaption>{label}</figcaption>
+  <figcaption class="set-card__caption">{label}</figcaption>
 </figure>
