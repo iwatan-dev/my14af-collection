@@ -1,0 +1,20 @@
+{
+  "name": "my14af-collection",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "wrangler": "4.169.1"
+  }
+}

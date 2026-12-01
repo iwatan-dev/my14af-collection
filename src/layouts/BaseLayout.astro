@@ -1,0 +1,25 @@
+---
+import { SITE_NAME } from '../site.ts';
+
+interface Props {
+  title?: string;
+}
+
+const { title } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <slot />
+    <footer>
+      <p>© SQUARE ENIX</p>
+    </footer>
+  </body>
+</html>
