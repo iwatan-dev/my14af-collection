@@ -4,24 +4,25 @@ import { SITE_NAME } from '../site.ts';
 import type { MenuSelection } from './menuSelection.ts';
 
 interface Props {
-  selection: MenuSelection;
+  selection?: MenuSelection;
 }
 
 const { selection } = Astro.props;
 const currentIf = (kind: MenuSelection['kind'], id: string) =>
-  selection.kind === kind && selection.id === id ? 'page' : undefined;
+  selection?.kind === kind && selection.id === id ? 'page' : undefined;
+const activeTab = selection?.kind ?? 'job';
 const tabs: Array<{ kind: MenuSelection['kind']; label: string }> = [
   { kind: 'job', label: 'ジョブ' },
   { kind: 'expansion', label: '世代' }
 ];
 ---
 
-<nav class="window site-menu" aria-label="メニュー" data-active-tab={selection.kind} data-site-menu>
+<nav class="window site-menu" aria-label="メニュー" data-active-tab={activeTab} data-site-menu>
   <a class="site-menu__brand" href="/">{SITE_NAME}</a>
   <div class="segmented site-menu__tabs" role="group" aria-label="メニューの切り替え">
     {
       tabs.map((tab) => (
-        <button type="button" data-menu-tab={tab.kind} aria-pressed={selection.kind === tab.kind ? 'true' : 'false'}>
+        <button type="button" data-menu-tab={tab.kind} aria-pressed={activeTab === tab.kind ? 'true' : 'false'}>
           {tab.label}
         </button>
       ))

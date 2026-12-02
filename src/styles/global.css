@@ -390,6 +390,15 @@ html:not([data-view='back']) .set-card__image--back {
   text-shadow: var(--text-shadow);
 }
 
+/* 404 */
+
+.not-found__message {
+  margin: 0;
+  max-width: 40em;
+  font-size: 15px;
+  text-shadow: var(--text-shadow);
+}
+
 /* 拡大表示 */
 
 .lightbox {

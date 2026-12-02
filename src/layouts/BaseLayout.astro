@@ -10,7 +10,7 @@ import { SITE_NAME } from '../site.ts';
 
 interface Props {
   title: string;
-  selection: MenuSelection;
+  selection?: MenuSelection;
 }
 
 const { title, selection } = Astro.props;
@@ -22,6 +22,8 @@ const { title, selection } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{`${title} | ${SITE_NAME}`}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline define:vars={{ storageKey: VIEW_STORAGE_KEY }}>
       document.documentElement.classList.add('js');
       try {
