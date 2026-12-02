@@ -19,8 +19,9 @@ npm ci
 | `npm run dev` | 開発サーバーを起動する（http://localhost:4321） |
 | `npm run build` | `dist/` に静的サイトを生成する |
 | `npm run preview` | 生成済みの `dist/` を Cloudflare Workers と同じ環境で配信する（http://localhost:8787）。先に `npm run build` が必要 |
-| `npm test` | `src/**/*.test.ts` のテストを実行する |
+| `npm test` | `src/` と `scripts/` のテスト（`*.test.ts`）を実行する |
 | `npm run check` | 型検査をする |
+| `npm run images` | `images/original/` の PNG をサイト用の WebP に変換する（「画像の追加」を参照） |
 
 ## セット一覧の編集
 
@@ -37,16 +38,32 @@ CSV に誤りがあると、ビルドが行番号付きのエラーで止まり�
 163 行目: pld × arr のセットが重複しています
 ```
 
-## 画像の置き場所
+## 画像の追加
 
-画像は WebP で、一覧用と拡大表示用の 2 サイズを置きます。
+1. 撮影した PNG を、次の名前で `images/original/` に置きます。このフォルダは git に入りません。
 
-```
-public/images/thumb/{job_id}_{expansion_id}_{front|back}.webp   … 一覧用
-public/images/large/{job_id}_{expansion_id}_{front|back}.webp   … 拡大表示用
-```
+   ```
+   images/original/{job_id}_{expansion_id}_{front|back}.png
+   ```
 
-例：ナイトの新生 AF は `pld_arr_front.webp` と `pld_arr_back.webp` を、`thumb` と `large` の両方に置きます。
+   例：ナイトの新生 AF は `pld_arr_front.png` と `pld_arr_back.png`。
+
+2. 変換します。切り抜いた WebP が一覧用（幅 400px）と拡大表示用（幅 1080px）の 2 サイズで出力されます。
+
+   ```sh
+   npm run images
+   ```
+
+   ```
+   public/images/thumb/{job_id}_{expansion_id}_{front|back}.webp   … 一覧用
+   public/images/large/{job_id}_{expansion_id}_{front|back}.webp   … 拡大表示用
+   ```
+
+3. `npm run build` で確認し、`public/images/` をコミットして push します。
+
+変換済みの画像はスキップします。撮り直した画像は、元画像の方が新しければ変換し直します。切り抜き範囲（`scripts/imageSettings.ts`）を変えたときは、`npm run images -- --force` で全画像を変換し直してください。
+
+ファイル名が規則に合わない画像や、`data/af_sets.csv` にないセットの画像があると、何も変換せずにエラーで止まります。
 
 正面と背面が 2 サイズとも揃ったセットだけが撮影済みとして表示されます。1 枚でも欠けていれば「未撮影」のままです。
 

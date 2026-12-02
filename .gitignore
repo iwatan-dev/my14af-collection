@@ -3,5 +3,6 @@ dist/
 .astro/
 .wrangler/
 images/original/
+images/rule.txt
 .env
 .env.*
